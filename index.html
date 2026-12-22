@@ -278,5 +278,32 @@ footer p{margin:4px 0 0;font-weight:800}
 ホテルナビ
 待ち時間
 </div></div>
+<style>
+ul.todo li{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+ul.todo li::before{content:"☐ "}
+ul.todo li.checked,ul.todo li.done{opacity:.55;text-decoration:line-through}
+ul.todo li.checked::before,ul.todo li.done::before{content:"☑ "}
+</style>
+<script>
+(function(){
+ var KEY='ghibli-shiori-todo-v1';
+ var items=[].slice.call(document.querySelectorAll('ul.todo li'));
+ var saved={};
+ try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+ items.forEach(function(li,i){
+  var id=li.textContent.trim();
+  if(id in saved){li.classList.toggle('checked',!!saved[id]);li.classList.remove('done');}
+  else if(li.classList.contains('done')){li.classList.add('checked');}
+  li.setAttribute('role','checkbox');
+  li.setAttribute('aria-checked',li.classList.contains('checked')?'true':'false');
+  li.addEventListener('click',function(){
+   li.classList.toggle('checked');li.classList.remove('done');
+   li.setAttribute('aria-checked',li.classList.contains('checked')?'true':'false');
+   saved[id]=li.classList.contains('checked');
+   try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}
+  });
+ });
+})();
+</script>
 </body>
 </html>
